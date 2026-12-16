@@ -1,0 +1,26 @@
+                                                   The Jenner System            15:10 Wednesday, December 16, 2026     1
+
+                                        f                             C
+                                        i                             N
+                                        r                   K         T
+                                        s                   T         _
+                                        t                   _    C    M
+                                        _                   C    N    i
+                                        e                   o    T    s
+                                        n    C         C    u    _    s
+                                        r    N    C    N    n    E    e
+                                        o    T    N    T    t    n    d
+                          d             l    _    T    _    _    r    _
+                          b             l    E    _    E    e    o    E                  p              p
+                          _             m    l    D    n    n    l    l     s            i              i
+                          a             e    i    e    r    r    l    i     i            _              _
+                          c             n    g    c    o    o    E    g     t            e              p
+               s          c             t    i    l    l    l    r    i     e            m              h
+               i          e             _    b    i    l    l    r    b     _            a              o
+               t          s             d    l    n    e    e    o    l     p            i              n
+               e          s             t    e    e    d    d    r    e     i            l              e
+
+           Boston        yes    12MAR2019    2    0    1    2    1    0    Dr_B    b@site.example    555-0102
+           Cincinnati    yes    05JAN2019    3    1    2    2    0    0    Dr_A    a@site.example    555-0101
+           Lima          no     01JUN2019    1    0    0    1    0    1    Dr_C    c@site.example    555-0103
+

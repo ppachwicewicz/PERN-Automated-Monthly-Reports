@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_subj_follow_up",
+  "source_file": "Subj_Follow_Up.sas",
+  "source_blob_sha": "4e8d2cb728603d620e5ffbac0341c2c1a6357853",
+  "source_commit": "491928eaed7cfd7b3fc638db0cfdc5f3ff9f92b9",
+  "notes": "Subj_Follow_Up.sas verbatim through the sitefollowup summary, run on a 10-row mock REDCap extract with the same column names; PROC PRINT appended"
+}

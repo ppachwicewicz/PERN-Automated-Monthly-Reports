@@ -1,0 +1,65 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock inputs for the script's two source tables */
+5          data enrollment;
+6            input redcap_data_access_group :$12. eligible eligible_decline consented_enrolled nonconsented_enrolled missed_eligible;
+7            datalines;
+14         ;
+15         run;
+
+NOTE: The data set WORK.ENROLLMENT has 6 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+16
+17         data pi_contacts;
+18           input site :$12. db_access :$3. first_enrollment_dt :date9. enrollment_numbers site_pi :$12. pi_email :$20. pi_phone :$12.;
+19           format first_enrollment_dt date9.;
+20           datalines;
+24         ;
+25         run;
+
+NOTE: The data set WORK.PI_CONTACTS has 3 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26
+27         proc sql; create table Summary as
+28         select distinct
+29         redcap_data_access_group as site
+30         ,pi.db_access
+31         ,pi.first_enrollment_dt
+32         ,sum(eligible) as CNT_Eligible
+33         ,sum(eligible_decline) as CNT_Decline
+34         ,sum(consented_enrolled) as CNT_Enrolled
+35         ,pi.enrollment_numbers  as KT_Count_enrolled
+36         ,sum(nonconsented_enrolled) as CNT_EnrollError
+37         ,sum(missed_eligible) as CNT_Missed_Eligible
+38         ,pi.site_pi
+39         ,pi.pi_email
+40         ,pi.pi_phone
+41         from enrollment e
+42         left join work.pi_contacts pi on e.redcap_data_access_group = pi.site
+43         group by redcap_data_access_group;run;
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.SUMMARY created, with 3 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+44
+45         proc print data=Summary noobs; run;
+
+NOTE: There were 3 observations read from the data set WORK.SUMMARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

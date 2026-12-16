@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_total_enrolled",
+  "source_file": "Total_Enrolled.sas",
+  "source_blob_sha": "190134c1182a0cdb82ac93f04d79dbe1b556dc67",
+  "source_commit": "491928eaed7cfd7b3fc638db0cfdc5f3ff9f92b9",
+  "notes": "Total_Enrolled.sas verbatim, run on small mock enrollment and pi_contacts tables; PROC PRINT appended"
+}

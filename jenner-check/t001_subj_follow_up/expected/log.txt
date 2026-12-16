@@ -1,0 +1,197 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock REDCap extract: same column names the script reads */
+5          data redcap;
+6            input usubjid :$10. redcap_data_access_group :$12. sdage sddiag sdhosp sdpneum sdlung sdheart sdimmun sdsickle sdchronic sdconsent dmeddisp pfcont1 pfsuccess1 pfcont2 pfsuccess2 pfcont3 pfsuccess3 pfcont4 pfsuccess4 pfcont5 pfsuccess5 pfdoct kapexam;
+7            datalines;
+18         ;
+19         run;
+
+NOTE: The data set WORK.REDCAP has 10 observations and 25 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20
+21
+22         Proc sql;
+23         	create table subjfollowup as
+24         		select distinct
+25         			usubjid
+26         			,redcap_data_access_group
+27
+28         			,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+29         			and sdimmun = 0 and sdsickle = 0 and sdchronic = 0 and sdconsent=.))
+30         		then 1 else 0 end)
+31         	as FU_Needs_Consent
+32
+33         			,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+34         			and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+35         			and ((dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)))
+36         		then 1 else 0 end)
+37         	as FU_Disp_Response_Present
+38
+39         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+40         			and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+41         			and ((dmeddisp=.)))
+42         		then 1 else 0 end)
+43         	as FU_Disp_No_Response
+44
+45         		,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+46         		and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+47         		and (pfcont1=1 or pfcont1=2 or pfcont1=3 or pfcont1=99))
+48         	then 1 else 0 end)
+49         as FU_1stContactMade
+50
+51         	,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+52         	and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+53         	and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+54         	and (pfcont1=. and pfsuccess1=. and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99)))
+55         then 1 else 0 end)
+56         as FU_Pending_Attempt1
+57
+58         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+59         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+60         and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+61         and (pfcont1=1 or pfcont1=2 or pfcont1=3 or pfcont1=99) and (pfsuccess1=. or pfsuccess1=0)
+62         and (pfcont2=. and pfsuccess2=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+63         then 1 else 0 end)
+64         as FU_Pending_Attempt2
+65
+66         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+67         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+68         and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+69         and (pfcont2=1 or pfcont2=2 or pfcont2=3 or pfcont2=99) and (pfsuccess2=. or pfsuccess2=0)
+70         and (pfcont3=. and pfsuccess3=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+71         then 1 else 0 end)
+72         as FU_Pending_Attempt3
+73
+74         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+75         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+76         and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+77         and (pfcont3=1 or pfcont3=2 or pfcont3=3 or pfcont3=99) and (pfsuccess3=. or pfsuccess3=0)
+78         and (pfcont4=. and pfsuccess4=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+79         then 1 else 0 end)
+80         as FU_Pending_Attempt4
+81
+82         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+83         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+84         and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+85         and (pfcont4=1 or pfcont4=2 or pfcont4=3 or pfcont4=99) and (pfsuccess4=. or pfsuccess4=0)
+86         and (pfcont5=. and pfsuccess5=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+87         then 1 else 0 end)
+88         as FU_Pending_Attempt5
+89
+90         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+91         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+92         and (dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4)
+93         and (pfcont1=88))
+94         then 1 else 0 end)
+95         as FU_NA_Admitted
+96
+97         ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+98         and sdimmun = 0 and sdsickle = 0 and sdchronic = 0 and sdconsent = 1)
+99         and (pfdoct=.
+100        OR
+101        ((pfcont1=. and pfsuccess1=. and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+102        OR ((pfcont1=1 or pfcont1=2 or pfcont1=3 or pfcont1=99) and (pfsuccess1=. or pfsuccess1=0)
+103        and (pfcont2=. and pfsuccess2=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+104        OR ((pfcont2=1 or pfcont2=2 or pfcont2=3 or pfcont2=99) and (pfsuccess2=. or pfsuccess2=0)
+105        and (pfcont3=. and pfsuccess3=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+106        OR ((pfcont3=1 or pfcont3=2 or pfcont3=3 or pfcont3=99) and (pfsuccess3=. or pfsuccess3=0)
+107        and (pfcont4=. and pfsuccess4=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99))
+108        OR ((pfcont4=1 or pfcont4=2 or pfcont4=3 or pfcont4=99) and (pfsuccess4=. or pfsuccess4=0)
+109        and (pfcont5=. and pfsuccess5=.) and (pfdoct=. or pfdoct=0 or pfdoct=1 or pfdoct=99)))))
+110        then 1 else 0 end)
+111        as FU_PENDING
+112
+113        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+114        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0 and sdconsent = 1)
+115        and ((dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4))and
+116        ((pfdoct=0 or pfdoct=1 or pfdoct=99) and (pfsuccess1=1 or pfsuccess2=1 or pfsuccess3=1 or pfsuccess4=1 or pfsuccess5=1)))
+117        then 1 else 0 end)
+118        as FU_Successful
+119
+120        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+121        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0 and sdconsent = 1)
+122        and ((dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4))and
+123        ((pfdoct=1 or pfdoct=2 or pfdoct=99) and pfsuccess5=0))
+124        then 1 else 0 end)
+125        as FU_Unsuccessful
+126
+127        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+128        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+129        and ((dmeddisp=1 or dmeddisp=2 or dmeddisp=3 or dmeddisp=4))and (pfdoct=.))
+130        then 1 else 0 end)
+131        as FU_Return_Needs_Response
+132
+133        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+134        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+135        and (kapexam=1))
+136        then 1 else 0 end)
+137        as Kappa_Conducted
+138
+139        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+140        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+141        and (kapexam=2))
+142        then 1 else 0 end)
+143        as Kappa_Not_Conducted
+144
+145        ,(case when((sdage = 1 and sddiag = 1 and sdhosp = 0 and sdpneum = 0 and sdlung = 0 and sdheart = 0
+146        and sdimmun = 0 and sdsickle = 0 and sdchronic = 0)
+147        and (kapexam=.))
+148        then 1 else 0 end)
+149        as Kappa_No_Response
+150
+151        from redcap
+152        order by usubjid;
+NOTE: Table WORK.SUBJFOLLOWUP created, with 10 rows and 19 columns.
+153        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+154
+155        *Site specific follow-up metrics;
+156        proc sql;
+157        	create table sitefollowup as
+158        		select
+159        			redcap_data_access_group as site
+160        			,sum(FU_Needs_Consent) as FU_Needs_Consent
+161        			,sum(FU_Disp_Response_Present) as FU_Disp_Response_Present
+162        			,sum(FU_Disp_No_Response) as FU_Disp_No_Response
+163        			,sum(FU_1stContactMade) as FU_1stContactMade
+164        			,sum(FU_Pending_Attempt1) as FU_Pending_Attempt1
+165        			,sum(FU_Pending_Attempt2) as FU_Pending_Attempt2
+166        			,sum(FU_Pending_Attempt3) as FU_Pending_Attempt3
+167        			,sum(FU_Pending_Attempt4) as FU_Pending_Attempt4
+168        			,sum(FU_Pending_Attempt5) as FU_Pending_Attempt5
+169        			,sum(FU_NA_Admitted) as FU_NA_Admitted
+170        			,sum(FU_PENDING) as FU_PENDING
+171        			,sum(FU_Successful) as FU_Successful
+172        			,sum(FU_Unsuccessful) as FU_Unsuccessful
+173        			,sum(FU_Return_Needs_Response) as FU_Return_Needs_Response
+174        			,sum(Kappa_Conducted) as Kappa_Conducted
+175        			,sum(Kappa_Not_Conducted) as Kappa_Not_Conducted
+176        			,sum(Kappa_No_Response) as Kappa_No_Response
+177        		from subjfollowup
+178        			group by redcap_data_access_group;run;
+NOTE: Table WORK.SITEFOLLOWUP created, with 3 rows and 18 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+179
+180        proc print data=sitefollowup noobs; run;
+
+NOTE: There were 3 observations read from the data set WORK.SITEFOLLOWUP.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
